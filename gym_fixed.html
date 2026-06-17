@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alpha Core - Ultimate Fitness Platform</title>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --primary-hover: #e84118;
+            --dark: #1e222b;
+            --dark-light: #2f3542;
+            --light: #f1f2f6;
+            --white: #ffffff;
+            --success: #2ed573;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+            flex-direction: column;
+        }
+
+        /* App Layout */
+        header {
+            background-color: var(--dark);
+            color: var(--white);
+            padding: 1.5rem;
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .wrapper {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        @media(min-width: 768px) {
+            .wrapper {
+                flex-direction: row;
+            }
+        }
+
+        nav.sidebar {
+            background: var(--dark);
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 10px;
+            gap: 5px;
+        }
+
+        @media(min-width: 768px) {
+            nav.sidebar {
+                width: 240px;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 20px;
+            }
+        }
+
+        nav.sidebar button {
+            background: transparent;
+            color: #a4b0be;
+            border: none;
+            padding: 12px 15px;
+            text-align: left;
+            width: 100%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        nav.sidebar button:hover, nav.sidebar button.active {
+            background: var(--dark-light);
+            color: var(--primary);
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* UI Cards & Layout Helpers */
+        .card {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            margin-bottom: 1.5rem;
+            color: var(--dark);
+            border-left: 5px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        /* Form Controls */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+
+        .action-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            background: var(--primary-hover);
+        }
+
+        /* Program Cards */
+        .program-card {
+            border: 2px solid #eee;
+            border-radius: 6px;
+            padding: 20px;
+            text-align: center;
+            transition: 0.3s;
+            background: var(--white);
+        }
+        .program-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+        .tag { background: var(--light); padding: 3px 8px; font-size: 0.75rem; border-radius: 12px; font-weight: bold; }
+
+        /* Habit Tracker */
+        .habit-item { display: flex; align-items: center; gap: 15px; padding: 12px; border-bottom: 1px solid #eee; }
+        .habit-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--success); }
+
+        /* Results & Supps */
+        .results-box { margin-top: 20px; padding: 20px; background: #e8f5e9; border-left: 5px solid var(--success); border-radius: 4px; display: none; }
+        .supp-row { padding: 10px; margin-bottom: 8px; border-radius: 4px; }
+        .supp-useful { background: #e8f5e9; border-left: 4px solid #2e7d32;}
+        .supp-optional { background: #fff3e0; border-left: 4px solid #ef6c00;}
+        .supp-overrated { background: #ffebee; border-left: 4px solid #c62828;}
+
+        /* --- NEW EXERCISE LIBRARY STYLES --- */
+        .lib-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+        .lib-btn {
+            background: var(--light);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--dark);
+        }
+        .lib-btn.active, .lib-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+        .lib-content-box {
+            background: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 20px;
+        }
+        .lib-objective {
+            background: #e3f2fd;
+            border-left: 4px solid #1976d2;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 0 4px 4px 0;
+        }
+        .lib-objective h4 { color: #1565c0; margin-bottom: 10px; }
+        .lib-objective ul { margin-left: 20px; color: #333; }
+        
+        .lib-tier { margin-top: 20px; margin-bottom: 10px; color: var(--primary); font-size: 1.1rem; border-bottom: 1px solid #ccc; display:inline-block;}
+        .lib-list { margin-left: 25px; margin-bottom: 15px; line-height: 1.8; font-weight: 500;}
+        .lib-note { font-style: italic; color: #555; background: #fff3cd; padding: 10px; border-left: 4px solid #ffc107; margin-top: 15px; border-radius: 0 4px 4px 0;}
+        
+        table.lib-table { width: 100%; border-collapse: collapse; margin-top: 15px; margin-bottom: 15px; background: white;}
+        table.lib-table th { background: var(--dark); color: white; padding: 10px; text-align: left; }
+        table.lib-table td { padding: 10px; border: 1px solid #eee; }
+        table.lib-table tr:nth-child(even) { background-color: #f9f9f9; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Alpha Core Platform</h1>
+        <p>Dynamic Ecosystem for Premium High-Converting Health Metrics</p>
+    </header>
+
+    <div class="wrapper">
+        <!-- SIDE NAVIGATION -->
+        <nav class="sidebar">
+            <button class="nav-link active" onclick="switchTab('assess')">1. Assess Yourself</button>
+            <button class="nav-link" onclick="switchTab('programs')">2. Outcome Programs</button>
+            <button class="nav-link" onclick="switchTab('nutrition')">3. Nutrition Engine</button>
+            <button class="nav-link" onclick="switchTab('habits')">4. Habit Tracker</button>
+            <button class="nav-link" onclick="switchTab('library')">5. Exercise Library</button>
+            <button class="nav-link" onclick="switchTab('supplements')">6. Supplement Guide</button>
+           
+        </nav>
+
+        <main>
+            <!-- TAB 1: FITNESS ASSESSMENT -->
+            <div id="assess" class="tab-content active">
+                <div class="card">
+                    <h2>Advanced Fitness Assessment Tool</h2>
+                    <div class="form-row">
+                        <div class="form-group"><label>Age</label><input type="number" id="as-age" value="25"></div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select id="as-gender"><option value="male">Male</option><option value="female">Female</option></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Height (cm)</label><input type="number" id="as-height" value="175"></div>
+                        <div class="form-group"><label>Weight (kg)</label><input type="number" id="as-weight" value="80"></div>
+                        <div class="form-group"><label>Waist (cm)</label><input type="number" id="as-waist" value="90"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Activity Level</label>
+                            <select id="as-activity">
+                                <option value="1.2">Sedentary</option>
+                                <option value="1.55" selected>Moderately Active</option>
+                                <option value="1.725">Very Active</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Goal</label>
+                            <select id="as-goal">
+                                <option value="fatloss">Fat Loss</option>
+                                <option value="muscle">Build Muscle</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button class="action-btn" onclick="runComprehensiveAssessment()">Generate Assessment Profile</button>
+                    <div id="assessment-results" class="results-box"></div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PROGRAMS -->
+            <div id="programs" class="tab-content">
+                <div class="card">
+                    <h2>Outcome-Driven Transformation Tracks</h2>
+                    
+                    <div id="program-grid" class="grid-3">
+                        <div class="program-card">
+                            <div>
+                                <h3>Lose Belly Fat</h3>
+                                <span class="tag">High Caloric Deficit</span>
+                                <p style="margin-top:10px; font-size:0.9rem;">Targeted high-intensity visceral fat transformation track.</p>
+                            </div>
+                            <button class="action-btn" style="margin-top:15px; font-size:0.8rem;" onclick="viewProgram('fatloss')">View Sample Protocol</button>
+                        </div>
+                        
+                        <div class="program-card">
+                            <div>
+                                <h3>Build Muscle Mass</h3>
+                                <span class="tag">Hypertrophy Blueprint</span>
+                                <p style="margin-top:10px; font-size:0.9rem;">Optimal mechanical strain protocols for pure lean size growth.</p>
+                            </div>
+                            <button class="action-btn" style="margin-top:15px; font-size:0.8rem;" onclick="viewProgram('muscle')">View Sample Protocol</button>
+                        </div>
+
+                        <div class="program-card">
+                            <div>
+                                <h3>Visible Abdominals</h3>
+                                <span class="tag">Core Pillar + Striation</span>
+                                <p style="margin-top:10px; font-size:0.9rem;">Aggressive trunk stability mixed with target tracking mechanisms.</p>
+                            </div>
+                            <button class="action-btn" style="margin-top:15px; font-size:0.8rem;" onclick="viewProgram('abs')">View Sample Protocol</button>
+                        </div>
+
+                        <div class="program-card">
+                            <div>
+                                <h3>Busy Professionals</h3>
+                                <span class="tag">Time Efficient (30m)</span>
+                                <p style="margin-top:10px; font-size:0.9rem;">High-yield compounding supersets built for dense schedules.</p>
+                            </div>
+                            <button class="action-btn" style="margin-top:15px; font-size:0.8rem;" onclick="viewProgram('busy')">View Sample Protocol</button>
+                        </div>
+                    </div>
+
+                    <div id="program-detail-view" style="display:none;">
+                        <button class="action-btn secondary" style="margin-bottom: 20px;" onclick="closeProgramView()">← Back to Programs</button>
+                        <h3 id="detail-title" style="color:var(--primary); font-size:1.8rem; margin-bottom:10px;"></h3>
+                        <p id="detail-desc" style="color:#555; margin-bottom:20px;"></p>
+                        
+                        <div id="detail-days">
+                            </div>
+
+                        <div class="premium-lock">
+                            <h3 style="color:#1565c0; margin-bottom:10px;">🔒 Unlock the Full Blueprint</h3>
+                            <p style="margin-bottom:15px;">This is just a sample structure. The official PDF Book contains exact set/rep ranges, rest timers, and the 12-week progression overload model.</p>
+                            <a href="https://docs.google.com/forms/d/e/YOUR-FORM-ID/viewform" target="_blank" class="action-btn" style="display:inline-block; text-decoration:none;">Purchase The Full Book</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="nutrition" class="tab-content">
+                <div class="card">
+                    <h2>Strategic Meal Alignment</h2>
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <select id="nut-plan-selector" onchange="switchMealPlan()">
+                            <option value="veg">High Protein Vegetarian</option>
+                            <option value="vegan">Plant-Based Vegan</option>
+                            <option value="indian-fatloss">Fat Loss Indian</option>
+                            <option value="egg">Eggetarian High Protein</option>
+                        </select>
+                    </div>
+                    <div id="meal-display-pane" style="background:#fafafa; padding:20px; border:1px dashed #ccc; border-radius:6px;"></div>
+                </div>
+            </div>
+
+            <!-- TAB 4: HABITS -->
+            <div id="habits" class="tab-content">
+                <div class="card">
+                    <h2>Daily Non-Negotiable Tracker</h2>
+                    <div class="habit-item"><input type="checkbox" id="h1"><label for="h1">Workout Completed</label></div>
+                    <div class="habit-item"><input type="checkbox" id="h2"><label for="h2">10,000 Steps</label></div>
+                    <div class="habit-item"><input type="checkbox" id="h3"><label for="h3">Protein Target Achieved</label></div>
+                    <div class="habit-item"><input type="checkbox" id="h4"><label for="h4">Water Target Achieved</label></div>
+                    <div class="habit-item"><input type="checkbox" id="h5"><label for="h5">8 Hours Sleep</label></div>
+                </div>
+            </div>
+
+            <!-- TAB 5: EXERCISE LIBRARY (NEW STRUCTURE) -->
+            <div id="library" class="tab-content">
+                <div class="card">
+                    <h2>Interactive Exercise Library</h2>
+                    <p style="margin-bottom: 1.5rem; color:#666;">Select a structural category to view objectives, priority tiers, and movement mechanics directly from the book.</p>
+                    
+                    <div class="lib-nav" id="lib-nav-container">
+                        <button class="lib-btn active" onclick="loadLibrary('mobility', this)">Mobility</button>
+                        <button class="lib-btn" onclick="loadLibrary('legs', this)">Legs</button>
+                        <button class="lib-btn" onclick="loadLibrary('back', this)">Back</button>
+                        <button class="lib-btn" onclick="loadLibrary('chest', this)">Chest</button>
+                        <button class="lib-btn" onclick="loadLibrary('shoulders', this)">Shoulders</button>
+                        <button class="lib-btn" onclick="loadLibrary('arms', this)">Arms</button>
+                        <button class="lib-btn" onclick="loadLibrary('core', this)">Core & Abs</button>
+                    </div>
+
+                    <div id="lib-display" class="lib-content-box">
+                        <!-- Dynamic Content loads here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: SUPPLEMENTS -->
+            <div id="supplements" class="tab-content">
+                <div class="card">
+                    <h2>Evidence-Based Supplement Guide</h2>
+                    <div class="supp-row supp-useful"><strong>Useful:</strong> Whey, Creatine, Omega-3, Vitamin D</div>
+                    <div class="supp-row supp-optional"><strong>Optional:</strong> Pre-workout</div>
+                    <div class="supp-row supp-overrated"><strong>Overrated:</strong> Fat burners, Detox teas</div>
+                </div>
+            </div>
+
+            
+        </main>
+    </div>
+
+    <script>
+        // --- 1. CORE DASHBOARD NAVIGATION ---
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        
+const programDatabase = {
+fatloss:{title:'Lose Belly Fat',desc:'A high-output routine designed to burn maximum energy while retaining muscle.',days:[
+{name:'Day 1: Lower Body Burn',exercises:['Back Squat','Romanian Deadlift','Plank']},
+{name:'Day 2: Upper Body Output',exercises:['Bench Press','Lat Pulldown','Military Press']},
+{name:'Day 3: Full Body Complex',exercises:['Deadlift','Bent-Over Row','Suitcase Deadlift']}
+]},
+muscle:{title:'Build Muscle Mass',desc:'Hypertrophy-focused muscle building.',days:[
+{name:'Chest & Triceps',exercises:['Bench Press','Incline Press','Close Grip Bench']},
+{name:'Back & Biceps',exercises:['Chin Ups','Rows','Barbell Curls']}
+]},
+abs:{title:'Visible Abdominals',desc:'Core development while reducing body fat.',days:[
+{name:'Core A',exercises:['Plank','V-Leg Raise','Suitcase Deadlift']},
+{name:'Core B',exercises:['Side Plank','Woodchop','Crunch']}
+]},
+busy:{title:'Busy Professionals',desc:'30 minute efficient workouts.',days:[
+{name:'Workout A',exercises:['Bench Press + Row Superset','Shoulder Press + Lat Pulldown']}
+]}
+};
+
+function viewProgram(id){
+ const data = programDatabase[id];
+ if(!data) return;
+ document.getElementById('program-grid').style.display='none';
+ document.getElementById('program-detail-view').style.display='block';
+ document.getElementById('detail-title').innerText=data.title;
+ document.getElementById('detail-desc').innerText=data.desc;
+ let days='';
+ data.days.forEach(d=>{
+   days += `<div class="day-box"><h4>${d.name}</h4><ul>${d.exercises.map(e=>`<li>${e}</li>`).join('')}</ul></div>`;
+ });
+ document.getElementById('detail-days').innerHTML=days;
+}
+
+function closeProgramView(){
+ document.getElementById('program-grid').style.display='grid';
+ document.getElementById('program-detail-view').style.display='none';
+}
+
+// --- 2. NEW EXERCISE LIBRARY DATA & RENDERER ---
+        const libraryData = {
+            mobility: `
+                <div class="lib-objective">
+                    <h4>Objective</h4>
+                    <ul>
+                        <li>Increase joint range of motion</li>
+                        <li>Improve movement quality</li>
+                        <li>Reduce injury risk</li>
+                        <li>Prepare nervous system for lifting</li>
+                    </ul>
+                </div>
+                <h3 style="margin-top:20px; color:var(--dark);">Most Important Mobility Drills (Pages 50–61)</h3>
+                <table class="lib-table">
+                    <tr><th>Exercise</th><th>Purpose</th></tr>
+                    <tr><td>Neck Flexion/Extension</td><td>Neck mobility</td></tr>
+                    <tr><td>Arm Circle</td><td>Shoulder warm-up</td></tr>
+                    <tr><td>Shoulder Rotation</td><td>Shoulder stability</td></tr>
+                    <tr><td>Hip Circle</td><td>Hip mobility</td></tr>
+                    <tr><td>Torso Rotation</td><td>Spine mobility</td></tr>
+                    <tr><td>Squat Mobility</td><td>Ankles, hips, knees</td></tr>
+                    <tr><td>Lunge Mobility</td><td>Hip flexors and glutes</td></tr>
+                    <tr><td>Rotational Lunge</td><td>Athletic movement preparation</td></tr>
+                    <tr><td>Overhead Lunge</td><td>Full-body mobility</td></tr>
+                </table>
+                <div class="lib-note"><strong>Note:</strong> The book specifically recommends dynamic mobility before training.</div>
+            `,
+            legs: `
+                <div class="lib-objective">
+                    <h4>Objective</h4>
+                    <ul><li>Build lower-body strength, athleticism, posture, balance, metabolism.</li></ul>
+                </div>
+                <h3 style="margin-top:20px; color:var(--dark);">Priority Ranking</h3>
+                
+                <h4 class="lib-tier">Tier 1 (Most Functional)</h4>
+                <ul class="lib-list">
+                    <li>Back Squat</li>
+                    <li>Front Squat</li>
+                    <li>Romanian Deadlift</li>
+                    <li>Deadlift</li>
+                    <li>Lunges</li>
+                    <li>Step Ups</li>
+                </ul>
+                <div class="lib-note">These recruit the most muscle mass.</div>
+
+                <h4 class="lib-tier">Tier 2</h4>
+                <ul class="lib-list">
+                    <li>Leg Press</li>
+                    <li>Bulgarian Split Squat</li>
+                    <li>Calf Raises</li>
+                </ul>
+
+                <h4 class="lib-tier">Tier 3</h4>
+                <ul class="lib-list">
+                    <li>Leg Extension</li>
+                    <li>Leg Curl</li>
+                    <li>Hip Abductor</li>
+                    <li>Hip Adductor</li>
+                </ul>
+                <div class="lib-note">Useful for weaknesses and injury prevention.</div>
+            `,
+            back: `
+                <div class="lib-objective">
+                    <h4>Objective</h4>
+                    <ul>
+                        <li>Posture</li>
+                        <li>Pulling strength</li>
+                        <li>Upper-body thickness</li>
+                        <li>Shoulder health</li>
+                    </ul>
+                </div>
+                <h4 class="lib-tier">Most Valuable</h4>
+                <ul class="lib-list">
+                    <li>Chin-Ups</li>
+                    <li>Lat Pulldown</li>
+                    <li>Bent-Over Row</li>
+                    <li>One-Arm Row</li>
+                    <li>Seated Row</li>
+                    <li>Back Extensions</li>
+                </ul>
+                <div class="lib-note">These appear on the functional side of the matrix.</div>
+            `,
+            chest: `
+                <div class="lib-objective">
+                    <h4>Objective</h4>
+                    <ul><li>Develop pressing strength.</li></ul>
+                </div>
+                <h4 class="lib-tier">Priority</h4>
+                <ul class="lib-list">
+                    <li>Barbell Bench Press</li>
+                    <li>Incline Bench Press</li>
+                    <li>Push-Ups</li>
+                    <li>Dumbbell Bench Press</li>
+                </ul>
+                <h4 class="lib-tier">Isolation</h4>
+                <ul class="lib-list">
+                    <li>Cable Fly</li>
+                    <li>Machine Fly</li>
+                </ul>
+            `,
+            shoulders: `
+                <div class="lib-objective">
+                    <h4>Objective</h4>
+                    <ul>
+                        <li>Shoulder strength</li>
+                        <li>Injury prevention</li>
+                        <li>Posture</li>
+                    </ul>
+                </div>
+                <h4 class="lib-tier">Most Useful</h4>
+                <ul class="lib-list">
+                    <li>Military Press</li>
+                    <li>Dumbbell Press</li>
+                    <li>Upright Row</li>
+                    <li>Lateral Raise</li>
+                    <li>Rear Delt Raise</li>
+                    <li>External Rotation</li>
+                </ul>
+                <div class="lib-note">The rotation exercises are especially valuable for shoulder health.</div>
+            `,
+            arms: `
+                <div class="lib-objective">
+                    <h4>Objective</h4>
+                    <ul><li>Accessory development.</li></ul>
+                </div>
+                <h3 style="margin-top:20px; color:var(--dark);">Most Effective:</h3>
+                
+                <h4 class="lib-tier">Triceps</h4>
+                <ul class="lib-list">
+                    <li>Close Grip Bench Press</li>
+                    <li>Dips</li>
+                    <li>Pushdown</li>
+                </ul>
+
+                <h4 class="lib-tier">Biceps</h4>
+                <ul class="lib-list">
+                    <li>Barbell Curl</li>
+                    <li>Hammer Curl</li>
+                    <li>Incline Curl</li>
+                </ul>
+            `,
+            core: `
+                <div class="lib-objective">
+                    <h4>Objective</h4>
+                    <ul><li>Core stability, not just visible abs.</li></ul>
+                </div>
+                <h4 class="lib-tier">Best exercises from the book:</h4>
+                <ul class="lib-list">
+                    <li>Plank</li>
+                    <li>Side Plank</li>
+                    <li>Suitcase Deadlift</li>
+                    <li>Woodchop</li>
+                    <li>Ball Crunch</li>
+                    <li>V-Leg Raise</li>
+                </ul>
+                <div class="lib-note">The book places planks, suitcase deadlifts and woodchops among the more functional core movements.</div>
+            `
+        };
+
+        function loadLibrary(category, btnElement) {
+            // Manage Active Button Styles in Library Nav
+            const buttons = document.querySelectorAll('.lib-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            if(btnElement) btnElement.classList.add('active');
+
+            // Inject exact HTML layout requested
+            document.getElementById('lib-display').innerHTML = libraryData[category];
+        }
+
+        // --- 3. OTHER TOOLS (ASSESS, NUTRITION, AI) ---
+        function runComprehensiveAssessment() {
+            const weight = parseFloat(document.getElementById('as-weight').value);
+            const calorieTarget = Math.round(weight * 24 * 1.55) - 300; 
+            const proteinTarget = Math.round(weight * 2.0);
+
+            const outputBox = document.getElementById('assessment-results');
+            outputBox.style.display = "block";
+            outputBox.innerHTML = `
+                <h3 style="color:#1b5e20;">✓ Targets Calculated:</h3>
+                <p><strong>Daily Caloric Target:</strong> ~${calorieTarget} kcal / day</p>
+                <p><strong>Protein Target:</strong> ${proteinTarget}g / day</p>
+                <p style="margin-top:10px; color:var(--primary);"><em>Navigate to Outcome Programs tab to select a track.</em></p>
+            `;
+        }
+
+        const mealPlans = {
+            veg: "<strong>High Protein Veg:</strong> Paneer, Soy, Lentils, Whey.",
+            vegan: "<strong>Vegan:</strong> Tofu, Tempeh, Chickpeas, Pea Protein.",
+            'indian-fatloss': "<strong>Indian Fat Loss:</strong> Moong Dal, Curd, Soya Chunks, Roti.",
+            egg: "<strong>Eggetarian:</strong> Whole Eggs, Egg Whites, Tofu, Rice."
+        };
+        function switchMealPlan() {
+            document.getElementById('meal-display-pane').innerHTML = mealPlans[document.getElementById('nut-plan-selector').value];
+        }
+
+        function triggerSimulatedReply() {
+            const text = document.getElementById('chat-input').value;
+            if(!text) return;
+            const chatBox = document.getElementById('chat-box');
+            chatBox.innerHTML += `<p style="margin-top:10px;"><strong>You:</strong> ${text}</p>`;
+            chatBox.innerHTML += `<p style="color:#ffae57; margin-top:5px;"><strong>AI:</strong> Processing your telemetry. For specific visible abs targets, stick to 170g protein and Compound Tier 1 exercises.</p>`;
+            document.getElementById('chat-input').value = "";
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        // Initialize Library and Nutrition on load
+        window.onload = function() {
+            loadLibrary('mobility', document.querySelector('.lib-btn.active'));
+            switchMealPlan();
+        };
+    </script>
+</body>
+</html>
